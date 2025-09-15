@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id          Int         @id @default(autoincrement()) @map("customer_id") @db.UnsignedSmallInt
+  firstName   String      @map("first_name") @db.VarChar(45)
+  lastName    String      @map("last_name") @db.VarChar(45)
+  email       String?     @db.VarChar(50)
+  addressid   Int         @map("address_id") @db.UnsignedSmallInt
+  active      Boolean     @default(true)
+  createDate  DateTime    @map("create_date") @db.DateTime(0)
+  lastUpdate  DateTime?   @default(now()) @map("last_update") @db.Timestamp(0)
+
+  @@index([id], map: "idx_fk_address_id")
+  @@index([lastName], map: "idx_last_name")
+  @@map("customer")
+}
+
+model Country {
+  id          Int         @id @default(autoincrement()) @map("country_id") @db.UnsignedSmallInt
+  country     String      @db.VarChar(50)
+  lastUpdate  DateTime?   @default(now()) @map("last_update") @db.Timestamp(0)
+}
+
+model City {
+  id          Int         @id @default(autoincrement()) @map("city_id") @db.UnsignedSmallInt
+  city        String      @db.VarChar(50)
+  cityid      Int         @map("country_id") @db.UnsignedSmallInt
+  lastUpdate  DateTime?   @default(now()) @map("last_update") @db.Timestamp(0)
+}
